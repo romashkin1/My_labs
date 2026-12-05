@@ -14,6 +14,10 @@ int read_line(FILE *file, char *text, int size) {
     int i = 0;
     int result = 1;
     while (ch != '\n' && ch != EOF) {
+        if(ch== "r") {
+          ch=fgetc(file);
+          continue;
+        }
         if (i == size - 1 || ch == '\0') {
             result = -1;
         } else {
