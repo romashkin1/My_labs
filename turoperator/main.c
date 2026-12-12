@@ -1,9 +1,13 @@
 #include "tours.h"
 
-int main(void) {
-    TourList list = {NULL, NULL, 0};
-    if (!load_tours(&list)) {
-        printf("Не удалось загрузить %s.\n", TOURS_FILE);
+int main() {
+    TourList list;
+    list.first = NULL;
+    list.last = NULL;
+    list.count = 0;
+
+    if (!load_tours(&list)) { //Передаём именно адрес чтобы функция могла изменять оригинальный список
+        printf("Не удалось загрузить %s.\n", "tours.txt");
         free_tours(&list);
         return 1;
     }
@@ -73,7 +77,7 @@ int main(void) {
                     changed = 0;
                     printf("База сохранена.\n");
                 } else {
-                    printf("Не удалось сохранить %s.\n", TOURS_FILE);
+                    printf("Не удалось сохранить %s.\n", "tours.txt");
                 }
                 break;
             case 0:
@@ -84,7 +88,7 @@ int main(void) {
     }
 
     if (changed && !save_tours(&list)) {
-        printf("Не удалось сохранить %s.\n", TOURS_FILE);
+        printf("Не удалось сохранить %s.\n", "tours.txt");
         free_tours(&list);
         return 1;
     }

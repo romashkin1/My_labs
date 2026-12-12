@@ -1,21 +1,16 @@
 #ifndef TOURS_H
 #define TOURS_H
-
 #include <stdio.h>
 
-#define NAME_SIZE 100
-#define COUNTRY_SIZE 100
-#define TOURS_FILE "tours.txt"
-
 typedef struct Tour {
-    char name[NAME_SIZE];
-    char country[COUNTRY_SIZE];
+    char name[100];
+    char country[100];
     int days;
     int price;
     struct Tour *next;
 } Tour;
 
-typedef struct {
+typedef struct TourList{
     Tour *first;
     Tour *last;
     int count;

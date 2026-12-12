@@ -3,7 +3,43 @@
 #include <string.h>
 #include "tours.h"
 
-// 1 — строка прочитана, 0 — конец ввода, -1 — строка не помещается в буфер.
+int load_tours(TourList *list) {
+    // Режим a+ создаёт пустой файл, если базы ещё нет.
+    FILE *file = fopen("tours.txt", "a+");
+    if (file == NULL) {
+        return 0;
+    }
+    rewind(file);
+
+    Tour tour = {0};
+    int ok = 0;
+    while (1) {
+        int result = read_line(file, tour.name, sizeof(tour.name));
+        if (result == 0) {
+            ok = !ferror(file);
+            break;
+        }
+        if (result != 1 || !has_text(tour.name)) {
+            break;
+        }
+        if (read_line(file, tour.country, sizeof(tour.country)) != 1 ||
+            !has_text(tour.country)) {
+            break;
+        }
+        if (!read_number(file, &tour.days) || tour.days == 0) {
+            break;
+        }
+        if (!read_number(file, &tour.price) || tour.price == 0) {
+            break;
+        }
+        if (!append_tour(list, &tour)) {
+            break;
+        }
+    }
+    fclose(file);
+    return ok;
+}
+
 int read_line(FILE *file, char *text, int size) {
     int ch = fgetc(file);
     if (ch == EOF) {
@@ -13,18 +49,25 @@ int read_line(FILE *file, char *text, int size) {
     int i = 0;
     int result = 1;
     while (ch != '\n' && ch != EOF) {
-        if (ch != '\r') {
-            if (i == size - 1 || ch == '\0') {
-                result = -1;
-            } else {
-                text[i] = (char)ch;
-                i++;
-            }
+        if (i == size - 1 || ch == '\0') {
+            result = -1;
+        } else {
+            text[i] = (char)ch;
+            i++;
         }
         ch = fgetc(file);
     }
     text[i] = '\0';
     return result;
+}
+
+int has_text(const char *text) {
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (text[i] != ' ' && text[i] != '\t') {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 int read_number(FILE *file, int *number) {
@@ -48,13 +91,37 @@ int read_number(FILE *file, int *number) {
     return 1;
 }
 
-int has_text(const char *text) {
-    for (int i = 0; text[i] != '\0'; i++) {
-        if (text[i] != ' ' && text[i] != '\t') {
-            return 1;
-        }
+int append_tour(TourList *list, const Tour *tour) {
+    if (list->count == INT_MAX) {
+        return 0;
     }
-    return 0;
+    Tour *node = malloc(sizeof(Tour));
+    if (node == NULL) {
+        return 0;
+    }
+
+    *node = *tour;
+    node->next = NULL;
+    if (list->last == NULL) {
+        list->first = node;
+    } else {
+        list->last->next = node;
+    }
+    list->last = node;
+    list->count++;
+    return 1;
+}
+
+void free_tours(TourList *list) {
+    Tour *tour = list->first;
+    while (tour != NULL) {
+        Tour *next = tour->next;
+        free(tour);
+        tour = next;
+    }
+    list->first = NULL;
+    list->last = NULL;
+    list->count = 0;
 }
 
 int read_tour(Tour *tour) {
@@ -105,27 +172,6 @@ Tour *get_tour(TourList *list, int number) {
     return tour;
 }
 
-int append_tour(TourList *list, const Tour *tour) {
-    if (list->count == INT_MAX) {
-        return 0;
-    }
-    Tour *node = malloc(sizeof(Tour));
-    if (node == NULL) {
-        return 0;
-    }
-
-    *node = *tour;
-    node->next = NULL;
-    if (list->last == NULL) {
-        list->first = node;
-    } else {
-        list->last->next = node;
-    }
-    list->last = node;
-    list->count++;
-    return 1;
-}
-
 int delete_tour(TourList *list, int number) {
     if (number < 1 || number > list->count) {
         return 0;
@@ -158,18 +204,6 @@ int edit_tour(TourList *list, int number) {
     return 1;
 }
 
-void free_tours(TourList *list) {
-    Tour *tour = list->first;
-    while (tour != NULL) {
-        Tour *next = tour->next;
-        free(tour);
-        tour = next;
-    }
-    list->first = NULL;
-    list->last = NULL;
-    list->count = 0;
-}
-
 void print_tour(const Tour *tour, int number) {
     printf("%d. %s | %s | %d дн. | %d руб.\n",
            number, tour->name, tour->country, tour->days, tour->price);
@@ -187,7 +221,7 @@ void print_tours(const TourList *list) {
 }
 
 void search_tours(const TourList *list) {
-    char country[COUNTRY_SIZE];
+    char country[100];
     int max_price;
     printf("Страна (Enter для пропуска): ");
     if (read_line(stdin, country, sizeof(country)) != 1) {
@@ -218,35 +252,8 @@ void search_tours(const TourList *list) {
     }
 }
 
-int load_tours(TourList *list) {
-    // Режим a+ создаёт пустой файл, если базы ещё нет.
-    FILE *file = fopen(TOURS_FILE, "a+");
-    if (file == NULL) {
-        return 0;
-    }
-    rewind(file);
-
-    Tour tour = {0};
-    int result;
-    // Каждый тур занимает четыре строки.
-    while ((result = read_line(file, tour.name, sizeof(tour.name))) == 1) {
-        if (!has_text(tour.name) ||
-            read_line(file, tour.country, sizeof(tour.country)) != 1 ||
-            !has_text(tour.country) ||
-            !read_number(file, &tour.days) || tour.days == 0 ||
-            !read_number(file, &tour.price) || tour.price == 0 ||
-            !append_tour(list, &tour)) {
-            fclose(file);
-            return 0;
-        }
-    }
-    int ok = result == 0 && !ferror(file);
-    fclose(file);
-    return ok;
-}
-
 int save_tours(const TourList *list) {
-    const char *temp = TOURS_FILE ".tmp";
+    const char *temp = "tours.txt" ".tmp";
     FILE *file = fopen(temp, "wx");
     if (file == NULL) {
         return 0;
@@ -264,7 +271,7 @@ int save_tours(const TourList *list) {
         remove(temp);
         return 0;
     }
-    if (rename(temp, TOURS_FILE) != 0) {
+    if (rename(temp, "tours.txt") != 0) {
         remove(temp);
         return 0;
     }
