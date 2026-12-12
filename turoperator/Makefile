@@ -6,16 +6,16 @@ OBJS = main.o tours.o
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-  $(CC) $(LDFLAGS) $^ -o $@
+	$(CC) $(LDFLAGS) $^ -o $@
 
 main.o: main.c tours.h
-  $(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 tours.o: tours.c tours.h
-  $(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-  rm -f $(OBJS) $(TARGET)
+	rm -f $(OBJS) $(TARGET)
 
 run: $(TARGET)
-  ./$(TARGET)
+	./$(TARGET)
