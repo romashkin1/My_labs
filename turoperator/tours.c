@@ -4,7 +4,6 @@
 #include "tours.h"
 
 int load_tours(TourList *list) {
-
     FILE *file = fopen("tours.txt", "a+");
     if (file == NULL) {
         return 0;
@@ -71,7 +70,7 @@ int has_text(const char *text) {
 }
 
 int read_number(FILE *file, int *number) {
-    char text[32];
+    char text[11];
     if (read_line(file, text, sizeof(text)) != 1 || text[0] == '\0') {
         return 0;
     }
