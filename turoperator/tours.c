@@ -252,7 +252,7 @@ void search_tours(const TourList *list) {
 }
 
 int save_tours(const TourList *list) {
-    const char *temp = "tours.txt" ".tmp";
+    const char *temp = "tours.txt.tmp";
     FILE *file = fopen(temp, "wx");
     if (file == NULL) {
         return 0;
