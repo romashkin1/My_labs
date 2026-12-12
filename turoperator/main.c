@@ -6,7 +6,7 @@ int main() {
     list.last = NULL;
     list.count = 0;
 
-    if (!load_tours(&list)) { //Передаём именно адрес чтобы функция могла изменять оригинальный список
+    if (!load_tours(&list)) { 
         printf("Не удалось загрузить %s.\n", "tours.txt");
         free_tours(&list);
         return 1;

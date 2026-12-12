@@ -4,7 +4,7 @@
 #include "tours.h"
 
 int load_tours(TourList *list) {
-    // Режим a+ создаёт пустой файл, если базы ещё нет.
+
     FILE *file = fopen("tours.txt", "a+");
     if (file == NULL) {
         return 0;
